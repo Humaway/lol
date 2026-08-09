@@ -180,6 +180,37 @@ h1,h2,h3,.display{ font-family:'Baloo 2','Fredoka',system-ui,sans-serif; font-we
 .main-prize-grid{ display:grid; gap:16px; grid-template-columns:minmax(0,1fr); align-items:start; }
 @media (min-width:560px){ .main-prize-grid{ grid-template-columns:minmax(0,220px) minmax(0,1fr); } }
 
+/* order direction strip: makes outermost vs innermost unmistakable */
+.layer-dir{ display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+.layer-dir.off{ display:none; }
+.layer-dir .end{ font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14.5px; color:var(--ink); text-align:center; line-height:1.15; flex:none; max-width:112px; }
+.layer-dir .end small{ display:block; font-family:'Fredoka',sans-serif; font-weight:500; font-size:11.5px; color:var(--ink-soft); margin-top:3px; }
+.layer-dir .bar{ flex:1; height:10px; border-radius:999px; position:relative;
+  background:linear-gradient(90deg,var(--bubble),var(--grape) 42%,var(--sky) 70%,var(--lemon)); }
+.layer-dir .bar::after{ content:''; position:absolute; right:-7px; top:50%; transform:translateY(-50%);
+  border-left:15px solid var(--lemon); border-top:9px solid transparent; border-bottom:9px solid transparent; }
+
+/* shuffle switch */
+.switch{ display:flex; align-items:center; gap:15px; padding:14px 16px; margin-bottom:18px; cursor:pointer;
+  background:rgba(139,92,246,.07); border:2px solid rgba(139,92,246,.15); border-radius:var(--r-lg);
+  touch-action:manipulation; transition:background .2s, border-color .2s; }
+.switch:active{ background:rgba(139,92,246,.14); }
+.switch input{ position:absolute; width:1px; height:1px; opacity:0; }
+.switch .track{ flex:none; width:68px; height:38px; border-radius:999px; background:rgba(139,92,246,.24);
+  position:relative; transition:background .3s; }
+.switch .knob{ position:absolute; top:4px; left:4px; width:30px; height:30px; border-radius:50%; background:#fff;
+  box-shadow:0 4px 10px rgba(80,40,120,.3); transition:transform .34s var(--bounce); display:grid; place-items:center; font-size:15px; }
+.switch input:checked + .track{ background:linear-gradient(135deg,var(--bubble),var(--grape)); }
+.switch input:checked + .track .knob{ transform:translateX(30px) rotate(160deg); }
+.switch input:focus-visible + .track{ outline:4px solid var(--grape); outline-offset:3px; }
+.switch-txt b{ display:block; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:16.5px; }
+.switch-txt small{ display:block; font-size:12.5px; color:var(--ink-soft); margin-top:2px; line-height:1.45; }
+
+.shuffle-note{ display:none; margin-bottom:18px; padding:13px 17px; border-radius:var(--r-md);
+  background:rgba(255,211,92,.26); border:2px solid rgba(255,211,92,.55);
+  font-size:13.5px; font-weight:600; color:#8A6100; line-height:1.45; }
+.shuffle-note.on{ display:block; }
+
 /* per-layer stage blocks */
 #stageList{ display:grid; gap:16px; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); }
 .stage{
@@ -193,7 +224,9 @@ h1,h2,h3,.display{ font-family:'Baloo 2','Fredoka',system-ui,sans-serif; font-we
   font-size:14px; color:#fff; padding:6px 14px; border-radius:999px; margin-bottom:11px;
   box-shadow:0 6px 14px rgba(112,60,150,.22);
 }
-.stage .order{ font-size:11.5px; color:var(--ink-soft); font-weight:500; margin:9px 2px 8px; }
+.stage .order{ font-size:11.5px; color:var(--ink-soft); font-weight:500; margin:9px 2px 8px; line-height:1.35; }
+.stage.edge{ border-color:rgba(139,92,246,.45); box-shadow:0 10px 26px rgba(139,92,246,.2); }
+.stage .order b{ color:var(--grape); font-weight:700; }
 .stage .txt{ font-size:15px; padding:12px 14px; }
 .stage .drop{ aspect-ratio:1/1; border-radius:var(--r-md); }
 
@@ -429,7 +462,7 @@ h1,h2,h3,.display{ font-family:'Baloo 2','Fredoka',system-ui,sans-serif; font-we
 
       <!-- main prize -->
       <div class="card main-prize" style="margin-top:18px">
-        <div class="card-head"><span class="emo">🏆</span><h2>The main prize</h2><span class="sub">revealed on the final layer</span></div>
+        <div class="card-head"><span class="emo">🏆</span><h2>The main prize</h2><span class="sub">the very centre — opened last</span></div>
         <div class="main-prize-grid">
           <label class="drop" id="mainDrop">
             <input type="file" accept="image/*" hidden id="mainFile">
@@ -450,6 +483,20 @@ h1,h2,h3,.display{ font-family:'Baloo 2','Fredoka',system-ui,sans-serif; font-we
       <!-- per-layer stages -->
       <div class="card" style="margin-top:18px">
         <div class="card-head"><span class="emo">🍬</span><h2>Prize in each layer</h2><span class="sub" id="stageCount"></span></div>
+
+        <label class="switch" for="shuffleToggle">
+          <input type="checkbox" id="shuffleToggle">
+          <span class="track"><span class="knob">🎲</span></span>
+          <span class="switch-txt"><b>Shuffle the order</b><small>Deal these prizes into random layers at the start of every game, so even you don't know what's coming next.</small></span>
+        </label>
+
+        <div class="layer-dir" id="layerDir">
+          <span class="end">🎀 Outermost<small>torn off first</small></span>
+          <span class="bar"></span>
+          <span class="end">🎁 Innermost<small>last one before the main prize</small></span>
+        </div>
+        <div class="shuffle-note" id="shuffleNote">🎲 Order is shuffled — each of these lands in a random layer every game, so the cards below are just a list, not an order.</div>
+
         <div id="stageList"></div>
       </div>
 
@@ -736,7 +783,7 @@ const YTAudio = {
 /* =========================================================================
    CONFIG
    ======================================================================= */
-const CFG = { layers: 5, interval: 20, ytUrl: '', main: { img: null, name: '' }, stages: [] };
+const CFG = { layers: 5, interval: 20, ytUrl: '', shuffle: false, main: { img: null, name: '' }, stages: [] };
 
 const STAGE_HUES = [
   'linear-gradient(135deg,#FF6FA5,#FF9E7D)', 'linear-gradient(135deg,#8B5CF6,#C084FC)',
@@ -790,15 +837,38 @@ function renderStages() {
   for (let i = 0; i < outer; i++) if (!CFG.stages[i]) CFG.stages[i] = { img: null, name: '' };
 
   $('#stageCount').textContent = outer === 1 ? '1 layer to unwrap first' : outer + ' layers to unwrap first';
+  $('#layerDir').classList.toggle('off', CFG.shuffle);
+  $('#shuffleNote').classList.toggle('on', CFG.shuffle);
   list.innerHTML = '';
 
   CFG.stages.forEach((st, i) => {
     const el = document.createElement('div');
     el.className = 'stage';
     el.style.animationDelay = (i * 35) + 'ms';
-    const order = i === 0 ? 'Opened first' : (i === outer - 1 ? 'Last one before the main prize' : 'Opened ' + ordinal(i + 1));
+
+    // Spell out exactly where in the parcel this prize sits.
+    let tag, order;
+    if (CFG.shuffle) {
+      tag = 'Prize ' + (i + 1);
+      order = '🎲 <b>Random layer</b> — reshuffled every game';
+    } else if (outer === 1) {
+      tag = 'Layer 1 · the only one';
+      order = 'The single paper layer over the main prize';
+    } else if (i === 0) {
+      tag = 'Layer 1 · Outermost';
+      order = '<b>Outermost paper</b> — the first thing torn off';
+      el.classList.add('edge');
+    } else if (i === outer - 1) {
+      tag = 'Layer ' + (i + 1) + ' · Innermost';
+      order = '<b>Innermost paper</b> — last one before the main prize';
+      el.classList.add('edge');
+    } else {
+      tag = 'Layer ' + (i + 1);
+      order = 'Torn off ' + ordinal(i + 1) + ', working inwards';
+    }
+
     el.innerHTML =
-      '<span class="tag" style="background:' + STAGE_HUES[i % STAGE_HUES.length] + '">Layer ' + (i + 1) + '</span>' +
+      '<span class="tag" style="background:' + STAGE_HUES[i % STAGE_HUES.length] + '">' + tag + '</span>' +
       '<label class="drop"><input type="file" accept="image/*" hidden><img alt="">' +
         '<span class="inner"><span class="ico">📸</span><span>Add a photo</span></span>' +
         '<span class="swap">Change</span></label>' +
@@ -862,6 +932,14 @@ bindDrop($('#mainDrop'), url => {
   $('#mainDrop').classList.add('filled');
 });
 $('#mainName').addEventListener('input', e => { CFG.main.name = e.target.value; gameDirty = true; });
+
+/* --- shuffle toggle: relabels the stage cards so the UI never lies about order --- */
+$('#shuffleToggle').addEventListener('change', e => {
+  CFG.shuffle = e.target.checked;
+  renderStages();
+  Sound.pop();
+  gameDirty = true;
+});
 
 setNum('layers', 5);
 setNum('interval', 20);
@@ -1261,6 +1339,7 @@ const FX = (() => {
 const paper = $('#paper'), fx = $('#fx');
 const pctx = paper.getContext('2d'), fctx = fx.getContext('2d');
 let W = 0, H = 0, DPR = 1;
+let paperRect = { left: 0, top: 0 };   // declared up here: sizeCanvases() runs immediately below
 
 const G = {
   state: 'idle',        // waiting | playing | tearing | burst | reveal | won
@@ -1268,8 +1347,21 @@ const G = {
   timer: null,
   burstAt: 0,
   tearStart: 0, revealAt: 0,
-  raf: 0, last: 0, acc: 0
+  raf: 0, last: 0, acc: 0,
+  order: []            // which stage prize sits in which layer, this game
 };
+
+// Layer n gets order[n-1]. Straight through by default, Fisher-Yates if shuffling.
+function buildOrder() {
+  const n = Math.max(0, CFG.layers - 1);
+  G.order = Array.from({ length: n }, (_, i) => i);
+  if (CFG.shuffle) {
+    for (let i = n - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const t = G.order[i]; G.order[i] = G.order[j]; G.order[j] = t;
+    }
+  }
+}
 
 function sizeCanvases() {
   W = window.innerWidth; H = window.innerHeight;
@@ -1296,7 +1388,8 @@ const show = id => { $$('#game .screen').forEach(s => s.classList.toggle('on', s
 
 function prizeForLayer(n) {
   if (n >= CFG.layers) return { img: CFG.main.img, name: CFG.main.name || 'The main prize', main: true };
-  const st = CFG.stages[n - 1] || {};
+  const slot = G.order[n - 1];
+  const st = CFG.stages[slot === undefined ? n - 1 : slot] || {};
   return { img: st.img || null, name: st.name || 'A little something', main: false };
 }
 
@@ -1402,7 +1495,6 @@ function toTearing() {
 
 /* pointer handling — multi-touch, so a whole table can rip at once */
 const pointers = new Map();
-let paperRect = { left: 0, top: 0 };
 function refreshRect() { const r = paper.getBoundingClientRect(); paperRect = { left: r.left, top: r.top }; }
 function localPt(e) { return { x: e.clientX - paperRect.left, y: e.clientY - paperRect.top }; }
 paper.addEventListener('pointerdown', e => {
@@ -1538,7 +1630,7 @@ function doReveal() {
     if (isFinal) {
       wrap.innerHTML = '<button class="btn" id="againBtn">🎁 Play again</button>' +
                        '<button class="btn ghost" id="setupBtn">⚙️ Change settings</button>';
-      $('#againBtn').addEventListener('click', () => { G.layer = 1; FX.clear(); toWaiting(); });
+      $('#againBtn').addEventListener('click', () => { G.layer = 1; buildOrder(); FX.clear(); toWaiting(); });
       $('#setupBtn').addEventListener('click', backToSetup);
     } else {
       wrap.innerHTML = '<button class="btn" id="nextBtn">🎵 Restart music</button>';
@@ -1611,6 +1703,7 @@ $('#startGame').addEventListener('click', async () => {
   }
 
   G.layer = 1;
+  buildOrder();
   buildRibbon();
   sizeCanvases();
   $('#config').classList.remove('on');
